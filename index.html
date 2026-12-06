@@ -5,9 +5,9 @@
 <title>横浜新道バス時刻表</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1f5fa8">
-<link rel="manifest" href="manifest.webmanifest?v=20261207">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261207">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261207">
+<link rel="manifest" href="manifest.webmanifest?v=20261207b">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261207b">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261207b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="新道バス">
@@ -465,6 +465,77 @@
     gap: 4px;
   }
 
+  .chip .rt {
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-left: 1px;
+  }
+
+  .chip.next .rt { color: var(--next-text); }
+  .chip.selected .rt { color: var(--accent-strong); }
+  .chip.past .rt { color: var(--past); }
+
+  .hero .dest .pf, .legend .lg-pf {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border-radius: 5px;
+    padding: 0 6px;
+    font-size: 11.5px;
+    line-height: 1.6;
+    white-space: nowrap;
+  }
+
+  .hero .dest { line-height: 1.6; }
+  .hero .dest b:first-child { color: var(--text); }
+
+  /* のりば summary (横浜駅西口 発 only) */
+  .platforms {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 12px 14px;
+    margin-bottom: 18px;
+  }
+
+  .platforms[hidden] { display: none; }
+
+  .platforms .pf-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+
+  .platforms .pf-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px 0;
+    border-top: 1px solid var(--border-soft);
+    font-size: 13px;
+  }
+
+  .platforms .pf-title + .pf-row { border-top: none; }
+
+  .platforms .pf-no {
+    flex: 0 0 64px;
+    font-weight: 700;
+    color: var(--accent-strong);
+    background: var(--accent-soft);
+    border-radius: 7px;
+    padding: 2px 0;
+    text-align: center;
+    font-size: 12.5px;
+  }
+
+  .platforms .pf-routes { display: flex; flex-wrap: wrap; gap: 4px 12px; }
+  .platforms .pf-op { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+
   .chip .mark {
     font-family: "Zen Kaku Gothic New", sans-serif;
     font-size: 10.5px;
@@ -741,7 +812,7 @@
   <header class="top">
     <div class="eyebrow">横浜市営バス・相鉄バス・神奈川中央交通</div>
     <h1>横浜駅 ⇄ 横浜新道</h1>
-    <p class="sub">市営 201・202・208・209・329系統 ／ 相鉄 浜10系統 ／ 神奈中 01系統</p>
+    <p class="sub">市営 201・202・208・209・329系統 ／ 相鉄 浜10系統 ／ 神奈中 01系統（のりばは系統ごとに違います）</p>
   </header>
 
   <div class="ops" role="group" aria-label="バス事業者の表示切替">
@@ -785,6 +856,8 @@
       <button class="sel-clear" onclick="clearSelection()">選択解除</button>
     </div>
   </div>
+
+  <div class="platforms" id="platforms" hidden></div>
 
   <div class="board">
     <div class="board-head">
@@ -847,7 +920,7 @@
     <button type="button" class="install-btn" id="install-btn" hidden>ホーム画面に追加</button>
     <ol class="install-steps" id="install-steps"></ol>
     <div class="qr">
-      <img src="qr.svg?v=20261207" width="112" height="112" alt="このページを開くQRコード">
+      <img src="qr.svg?v=20261207b" width="112" height="112" alt="このページを開くQRコード">
       <p>スマホのカメラでこのQRコードを読み取ると、このページが開きます。開いたあと、上の方法で登録してください。</p>
     </div>
   </div>
@@ -870,7 +943,9 @@
   // ---- Published timetable data ----
   // 市営: 横浜市交通局 / 相鉄: 相鉄バス（浜10）/ 神奈中: 神奈川中央交通（01系統）
   // "out": 横浜駅西口 発 -> 横浜新道方面 / "in": 横浜新道 発 -> 横浜駅西口方面
-  // 各時刻の末尾の記号（●★）は、その事業者の legend で意味を示す。
+  // 各時刻の末尾の記号（●★◆▲■）は、その事業者の legend で系統・のりば・行先に結びつく。
+  // legend の各行: [記号, 系統, 横浜駅西口のりば（out のみ）, 説明, 記号を画面に出すか]
+  // のりばは各社公式ページの「のりば」番号（2026-12-07 確認）。
   const OPS = {
     city: { name: "横浜市営バス", short: "市営", badge: "市" },
     sote: { name: "相鉄バス", short: "相鉄", badge: "相" },
@@ -885,23 +960,25 @@
       note: "",
       out: {
         legend: [
-          ["無印", "202系統（和田町経由）横浜駅西口ゆき運行区間 ／ 201・209系統 和田町方面"],
-          ["●", "208系統（市民病院経由）横浜駅西口ゆき運行区間"],
-          ["★", "202系統 岡沢下ゆき"],
-          ["◆", "329系統（急行）国大西経由 横浜駅西口ゆき（途中で横浜新道に停車し、横浜駅西口へ戻ります）"]
+          ["無印", "202", "11", "和田町経由 横浜駅西口ゆき（途中で横浜新道に停車し、横浜駅西口へ戻ります）", false],
+          ["●", "208", "11", "市民病院経由 横浜駅西口ゆき（途中で横浜新道に停車し、横浜駅西口へ戻ります）", false],
+          ["★", "202", "11", "岡沢下ゆき（横浜新道を通り、岡沢下が終点です）", true],
+          ["◆", "329", "14", "急行 国大西経由 横浜駅西口ゆき（途中で横浜新道に停車し、横浜駅西口へ戻ります）", false],
+          ["▲", "201", "14", "横浜駅西口ゆき（平日は国大西経由、土曜・日曜祝日は和田町経由。途中で横浜新道に停車します）", false],
+          ["■", "209", "6", "市民病院・和田町経由 横浜駅西口ゆき（平日。途中で横浜新道に停車します）", false]
         ],
         weekday: {
           6: ["07","21","31","41","52"],
           7: ["03","15","27●","39","49","54◆"],
-          8: ["01●","15","19◆","24◆","30","45"],
-          9: ["00●","02◆","22","40"],
-          10: ["00●","20","40"],
-          11: ["00●","20","40"],
-          12: ["00●","20","40"],
-          13: ["00●","20","40"],
-          14: ["00●","20","40"],
+          8: ["01●","13▲","15","19◆","24◆","30","45"],
+          9: ["00●","02◆","10▲","22","40"],
+          10: ["00●","11▲","20","40"],
+          11: ["00●","20","40","50■"],
+          12: ["00●","20","22▲","40","50■"],
+          13: ["00●","20","22▲","40","50■"],
+          14: ["00●","20","35▲","40"],
           15: ["00","15","30","45"],
-          16: ["00","15","30","45"],
+          16: ["00","00▲","15","30","45"],
           17: ["00","15","30","45"],
           18: ["00","15","30","45"],
           19: ["00","15","30","45"],
@@ -913,14 +990,14 @@
           6: ["10","45"],
           7: ["20","45"],
           8: ["15","35","55"],
-          9: ["15","35","55"],
+          9: ["00▲","15","35","55"],
           10: ["11","28","45"],
-          11: ["05","25","45"],
-          12: ["05","25","45"],
-          13: ["05","25","45"],
-          14: ["05","25","45"],
-          15: ["00","15","30","45"],
-          16: ["00","15","30","45"],
+          11: ["00▲","05","25","45"],
+          12: ["00▲","05","25","45"],
+          13: ["00▲","05","25","45"],
+          14: ["00▲","05","25","45"],
+          15: ["00","00▲","15","30","45"],
+          16: ["00","00▲","15","30","45"],
           17: ["05","25","45"],
           18: ["05","25","45"],
           19: ["05","35"],
@@ -932,14 +1009,14 @@
           6: ["10","45"],
           7: ["20","45"],
           8: ["15","35","55"],
-          9: ["15","35","55"],
+          9: ["00▲","15","35","55"],
           10: ["11","28","45"],
-          11: ["05","25","45"],
-          12: ["05","25","45"],
-          13: ["05","25","44"],
-          14: ["05","25","45"],
-          15: ["00","15","30","45"],
-          16: ["00","15","30","45"],
+          11: ["00▲","05","25","45"],
+          12: ["00▲","05","25","45"],
+          13: ["00▲","05","25","44"],
+          14: ["00▲","05","25","45"],
+          15: ["00","00▲","15","30","45"],
+          16: ["00","00▲","15","30","45"],
           17: ["05","25","45"],
           18: ["05","25","45"],
           19: ["05","35"],
@@ -948,26 +1025,28 @@
           22: ["15","45★"]
         }
       },
-      in: {
+      "in": {
         legend: [
-          ["無印", "202系統（三ツ沢上町駅前経由）横浜駅西口ゆき"],
-          ["●", "208系統（市民病院経由）横浜駅西口ゆき"],
-          ["★", "岡沢下ゆき（横浜駅方面ではありません）"],
-          ["◆", "329系統（急行）三ツ沢上町駅前経由 横浜駅西口ゆき"]
+          ["無印", "202", "", "三ツ沢上町駅前経由 横浜駅西口ゆき", false],
+          ["●", "208", "", "市民病院経由 横浜駅西口ゆき", false],
+          ["★", "202", "", "岡沢下ゆき（横浜駅方面ではありません）", true],
+          ["◆", "329", "", "急行 三ツ沢上町駅前経由 横浜駅西口ゆき", false],
+          ["▲", "201", "", "和田町経由 横浜駅西口ゆき", false],
+          ["■", "209", "", "和田町経由 横浜駅西口ゆき", false]
         ],
         weekday: {
           5: ["51"],
           6: ["08","27","41","51"],
           7: ["01","13","24","36","49●"],
-          8: ["01","11","22◆","24●","38","47◆","52◆","53"],
-          9: ["08","23●","30◆","45"],
-          10: ["03","23●","43"],
+          8: ["01","11","22◆","24●","38","44▲","47◆","52◆","53"],
+          9: ["08","23●","30◆","41▲","45"],
+          10: ["03","23●","42▲","43"],
           11: ["03","23●","43"],
-          12: ["03","23●","43"],
-          13: ["03","23●","43"],
-          14: ["03","25●","45"],
-          15: ["05","25","40","55"],
-          16: ["10","23◆","25","40","55"],
+          12: ["03","09■","23●","43","53▲"],
+          13: ["03","09■","23●","43","53▲"],
+          14: ["03","09■","25●","45"],
+          15: ["05","06▲","25","40","55"],
+          16: ["10","23◆","25","31▲","40","55"],
           17: ["10","25","40","55"],
           18: ["10","25","40","55"],
           19: ["10","25","35","50"],
@@ -981,14 +1060,14 @@
           6: ["09","29"],
           7: ["04","39"],
           8: ["07","37","57"],
-          9: ["17","37","57"],
+          9: ["17","18▲","37","57"],
           10: ["17","33","50"],
-          11: ["07","27","47"],
-          12: ["09","29","49"],
-          13: ["09","29","49"],
-          14: ["09","30","50"],
-          15: ["10","25","40","55"],
-          16: ["10","25","40","55"],
+          11: ["07","18▲","27","47"],
+          12: ["09","18▲","29","49"],
+          13: ["09","18▲","29","49"],
+          14: ["09","18▲","30","50"],
+          15: ["10","18▲","25","40","55"],
+          16: ["10","18▲","25","40","55"],
           17: ["10","31","51"],
           18: ["11","31","50"],
           19: ["07","27","57"],
@@ -1002,14 +1081,14 @@
           6: ["09","29"],
           7: ["04","39"],
           8: ["07","37","57"],
-          9: ["17","37","57"],
+          9: ["17","17▲","37","57"],
           10: ["17","33","50"],
-          11: ["07","27","47"],
-          12: ["09","29","49"],
-          13: ["09","29","49"],
-          14: ["09","30","50"],
-          15: ["10","25","40","55"],
-          16: ["10","25","40","55"],
+          11: ["07","17▲","27","47"],
+          12: ["09","17▲","29","49"],
+          13: ["09","17▲","29","49"],
+          14: ["09","17▲","30","50"],
+          15: ["10","17▲","25","40","55"],
+          16: ["10","17▲","25","40","55"],
           17: ["10","31","51"],
           18: ["11","31","50"],
           19: ["07","27","57"],
@@ -1026,8 +1105,8 @@
       note: "浜10系統は平日のみの運行です（公式時刻表に土曜・休日の設定がありません）。",
       out: {
         legend: [
-          ["無印", "浜10【横浜国大循環】横浜駅西口ゆき（三ツ沢グランド経由。途中で横浜新道に停車し、横浜駅西口へ戻ります）"],
-          ["●", "浜10 三ツ沢グランド・横浜国大経由 横浜新道ゆき（横浜新道止まり）"]
+          ["無印", "浜10", "10", "三ツ沢グランド経由【横浜国大循環】横浜駅西口ゆき（途中で横浜新道に停車し、横浜駅西口へ戻ります）", false],
+          ["●", "浜10", "10", "三ツ沢グランド・横浜国大経由 横浜新道ゆき（横浜新道止まり）", true]
         ],
         weekday: {
           7: ["48"],
@@ -1044,9 +1123,9 @@
         saturday: {},
         holiday: {}
       },
-      in: {
+      "in": {
         legend: [
-          ["無印", "浜10 三ツ沢グランド経由 横浜駅西口ゆき"]
+          ["無印", "浜10", "", "三ツ沢グランド経由 横浜駅西口ゆき", false]
         ],
         weekday: {
           7: ["12"],
@@ -1070,7 +1149,7 @@
       note: "",
       out: {
         legend: [
-          ["無印", "01系統 中山駅ゆき（三ツ沢西町・梅の木経由。途中で横浜新道に停車します）"]
+          ["無印", "01", "13", "中山駅ゆき（三ツ沢西町・梅の木経由。途中で横浜新道に停車します）", false]
         ],
         weekday: {
           7: ["13","31","52"],
@@ -1115,9 +1194,9 @@
           19: ["38"]
         }
       },
-      in: {
+      "in": {
         legend: [
-          ["無印", "01系統 横浜駅西口ゆき（三ツ沢西町経由）"]
+          ["無印", "01", "", "横浜駅西口ゆき（三ツ沢西町経由）", false]
         ],
         weekday: {
           6: ["42"],
@@ -1250,14 +1329,27 @@
   function pad(n) { return n < 10 ? "0" + n : "" + n; }
 
   function markOf(raw) {
-    const m = raw.match(/[●★◆]/);
+    const m = raw.match(/[●★◆▲■]/);
     return m ? m[0] : "";
   }
 
-  function destFor(op, mark) {
+  // Legend entry: [mark, route, platform (横浜駅西口のりば, out only), text, showMarkGlyph]
+  function infoFor(op, mark) {
     const set = DATA[op][state.direction];
     const found = set.legend.find(l => l[0] === mark || (mark === "" && l[0] === "無印"));
-    return found ? found[1] : "";
+    return found
+      ? { route: found[1], platform: found[2], text: found[3], showMark: found[4] }
+      : { route: "", platform: "", text: "", showMark: false };
+  }
+
+  function routeLabel(op, mark) {
+    const i = infoFor(op, mark);
+    return i.route ? i.route + "系統" : "";
+  }
+
+  function destFor(op, mark) {
+    const i = infoFor(op, mark);
+    return (routeLabel(op, mark) + (i.platform ? " 横浜駅西口 のりば" + i.platform : "") + "　" + i.text).trim();
   }
 
   function badge(op) {
@@ -1279,7 +1371,8 @@
         table[hStr].forEach(raw => {
           const min = parseInt(raw, 10);
           const total = h * 60 + min;
-          list.push({ op, h, min, mark: markOf(raw), total, key: op + ":" + total });
+          const mark = markOf(raw);
+          list.push({ op, h, min, mark, total, key: op + ":" + total + ":" + mark });
         });
       });
     });
@@ -1290,8 +1383,20 @@
   function setDest(el, bus) {
     el.textContent = "";
     el.appendChild(badge(bus.op));
+    const i = infoFor(bus.op, bus.mark);
     const t = document.createElement("span");
-    t.textContent = OPS[bus.op].name + "　" + destFor(bus.op, bus.mark);
+    const strong = document.createElement("b");
+    strong.textContent = OPS[bus.op].name + " " + routeLabel(bus.op, bus.mark);
+    t.appendChild(strong);
+    if (i.platform) {
+      const p = document.createElement("b");
+      p.className = "pf";
+      p.textContent = "横浜駅西口 のりば" + i.platform;
+      t.appendChild(document.createTextNode("　"));
+      t.appendChild(p);
+    }
+    t.appendChild(document.createElement("br"));
+    t.appendChild(document.createTextNode(i.text));
     el.appendChild(t);
   }
 
@@ -1328,6 +1433,52 @@
     } else {
       dn.textContent = "";
       dn.classList.remove("show");
+    }
+
+    // のりば summary (boarding at 横浜駅西口 differs by route)
+    const pfEl = document.getElementById("platforms");
+    pfEl.innerHTML = "";
+    if (state.direction === "out") {
+      const byPf = {};
+      activeOps.forEach(op => {
+        DATA[op].out.legend.forEach(l => {
+          if (!l[2]) return;
+          const o = (byPf[l[2]] = byPf[l[2]] || {});
+          const rs = (o[op] = o[op] || []);
+          if (!rs.includes(l[1])) rs.push(l[1]);
+        });
+      });
+      const nums = Object.keys(byPf).sort((a, b) => a - b);
+      if (nums.length) {
+        const title = document.createElement("div");
+        title.className = "pf-title";
+        title.textContent = "横浜駅西口 のりば（系統ごとに違います）";
+        pfEl.appendChild(title);
+        nums.forEach(n => {
+          const row = document.createElement("div");
+          row.className = "pf-row";
+          const no = document.createElement("span");
+          no.className = "pf-no";
+          no.textContent = "のりば" + n;
+          row.appendChild(no);
+          const rts = document.createElement("div");
+          rts.className = "pf-routes";
+          OP_ORDER.filter(op => byPf[n][op]).forEach(op => {
+            const g = document.createElement("span");
+            g.className = "pf-op";
+            g.appendChild(badge(op));
+            g.appendChild(document.createTextNode(byPf[n][op].map(r => r + "系統").join("・")));
+            rts.appendChild(g);
+          });
+          row.appendChild(rts);
+          pfEl.appendChild(row);
+        });
+        pfEl.hidden = false;
+      } else {
+        pfEl.hidden = true;
+      }
+    } else {
+      pfEl.hidden = true;
     }
 
     // Next bus
@@ -1369,7 +1520,7 @@
       document.getElementById("sel-time").textContent = pad(sel.h) + ":" + pad(sel.min);
       document.getElementById("sel-countdown").textContent =
         (diff <= 0 ? "まもなく発車" : "あと " + diff + " 分") + "　" +
-        OPS[sel.op].short + "　" + destFor(sel.op, sel.mark);
+        OPS[sel.op].short + " " + destFor(sel.op, sel.mark);
       selEl.classList.add("show");
     } else {
       selEl.classList.remove("show");
@@ -1412,13 +1563,20 @@
         chip.className = cls;
         if (multi) chip.appendChild(badge(bus.op));
         chip.appendChild(document.createTextNode(pad(bus.min)));
-        if (bus.mark) {
+        const info = infoFor(bus.op, bus.mark);
+        if (bus.mark && info.showMark) {
           const m = document.createElement("span");
           m.className = "mark";
           m.textContent = bus.mark;
           chip.appendChild(m);
         }
-        const desc = pad(bus.h) + "時" + pad(bus.min) + "分発 " + OPS[bus.op].name + " " + destFor(bus.op, bus.mark);
+        if (info.route) {
+          const rt = document.createElement("span");
+          rt.className = "rt";
+          rt.textContent = info.route;
+          chip.appendChild(rt);
+        }
+        const desc =pad(bus.h) + "時" + pad(bus.min) + "分発 " + OPS[bus.op].name + " " + destFor(bus.op, bus.mark);
         if (tappable) {
           chip.setAttribute("role", "button");
           chip.setAttribute("tabindex", "0");
@@ -1452,9 +1610,16 @@
       set.legend.forEach(l => {
         const line = document.createElement("div");
         const b = document.createElement("b");
-        b.textContent = l[0];
+        b.textContent = (l[4] ? l[0] + " " : "") + l[1] + "系統";
         line.appendChild(b);
-        line.appendChild(document.createTextNode("  " + l[1]));
+        if (l[2]) {
+          const p = document.createElement("span");
+          p.className = "lg-pf";
+          p.textContent = "のりば" + l[2];
+          line.appendChild(document.createTextNode(" "));
+          line.appendChild(p);
+        }
+        line.appendChild(document.createTextNode("  " + l[3]));
         block.appendChild(line);
       });
       if (DATA[op].note) {
@@ -1523,7 +1688,7 @@
   // Offline support (only over http/https, not file://)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js?v=20261207").catch(() => { /* ignore */ });
+      navigator.serviceWorker.register("sw.js?v=20261207b").catch(() => { /* ignore */ });
     });
   }
 </script>

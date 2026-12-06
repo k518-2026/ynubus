@@ -1,7 +1,7 @@
 // Service Worker: lets the timetable open without a connection.
 // Update CACHE_VERSION whenever index.html or any listed file changes,
 // and bump the ?v= values in index.html together with it.
-const CACHE_VERSION = "ynubus-20261207-1";
+const CACHE_VERSION = "ynubus-20261207-2";
 const FILES = [
   "./",
   "index.html",
