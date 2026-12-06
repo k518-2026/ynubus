@@ -1,0 +1,1388 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>横浜新道バス時刻表</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg: #edf1f6;
+    --surface: #ffffff;
+    --surface-raised: #f7f9fc;
+    --border: #d7dee8;
+    --border-soft: #e4e9f0;
+    --text: #1a2233;
+    --text-muted: #5d6b80;
+    --text-faint: #93a0b3;
+    --accent: #1f5fa8;
+    --accent-strong: #164a86;
+    --accent-soft: #e4eefa;
+    --next-bg: #fff4d6;
+    --next-border: #e3a93a;
+    --next-text: #7a5310;
+    --past: #b7c0cc;
+    --danger: #b3432f;
+    --op-city: #1f5fa8;
+    --op-sote: #1a7a58;
+    --op-kana: #b8501a;
+    --op-fg: #ffffff;
+    --shadow: 0 1px 2px rgba(20, 30, 50, 0.04), 0 8px 24px -12px rgba(20, 30, 50, 0.15);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1420;
+      --surface: #171e2c;
+      --surface-raised: #1e2739;
+      --border: #2b3547;
+      --border-soft: #232d40;
+      --text: #e7ecf3;
+      --text-muted: #93a1b5;
+      --text-faint: #5c687c;
+      --accent: #74acdf;
+      --accent-strong: #9cc4ec;
+      --accent-soft: #1e3350;
+      --next-bg: #3b2f14;
+      --next-border: #c98f2b;
+      --next-text: #f2cb7a;
+      --past: #465064;
+      --danger: #e08672;
+      --op-city: #74acdf;
+      --op-sote: #5cc79b;
+      --op-kana: #f0a070;
+      --op-fg: #0f1420;
+      --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0f1420;
+    --surface: #171e2c;
+    --surface-raised: #1e2739;
+    --border: #2b3547;
+    --border-soft: #232d40;
+    --text: #e7ecf3;
+    --text-muted: #93a1b5;
+    --text-faint: #5c687c;
+    --accent: #74acdf;
+    --accent-strong: #9cc4ec;
+    --accent-soft: #1e3350;
+    --next-bg: #3b2f14;
+    --next-border: #c98f2b;
+    --next-text: #f2cb7a;
+    --past: #465064;
+    --danger: #e08672;
+    --op-city: #74acdf;
+    --op-sote: #5cc79b;
+    --op-kana: #f0a070;
+    --op-fg: #0f1420;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px -12px rgba(0, 0, 0, 0.5);
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Zen Kaku Gothic New", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 20px 14px 60px;
+  }
+
+  .app {
+    width: 100%;
+    max-width: 460px;
+  }
+
+  header.top {
+    padding: 4px 4px 18px;
+  }
+
+  .eyebrow {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: var(--accent-strong);
+  }
+
+  h1 {
+    margin: 6px 0 2px;
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+
+  .sub {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* Operator badge (shared by toggle, hero, chips, legend) */
+  .ob {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 3px;
+    border-radius: 4px;
+    background: var(--c);
+    color: var(--op-fg);
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1;
+    flex: none;
+  }
+
+  .ob.city { --c: var(--op-city); }
+  .ob.sote { --c: var(--op-sote); }
+  .ob.kana { --c: var(--op-kana); }
+
+  /* Operator toggles */
+  .ops {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .ops button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 4px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .ops button .ob { opacity: 0.4; }
+
+  .ops button[aria-pressed="true"] {
+    color: var(--text);
+    border-color: var(--c);
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--c);
+  }
+
+  .ops button[aria-pressed="true"] .ob { opacity: 1; }
+  .ops button.city { --c: var(--op-city); }
+  .ops button.sote { --c: var(--op-sote); }
+  .ops button.kana { --c: var(--op-kana); }
+
+  /* Direction switch */
+  .direction {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+
+  .direction button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 12px 8px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .direction button .stop-a,
+  .direction button .stop-b {
+    font-size: 14px;
+  }
+
+  .direction button .arrow {
+    font-size: 11px;
+    color: var(--text-faint);
+  }
+
+  .direction button.active {
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+
+  .direction button.active .arrow { color: var(--accent-strong); }
+
+  /* Day tabs */
+  .daytabs {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .daytabs button {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    padding: 9px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .daytabs button.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+
+  :root[data-theme="dark"] .daytabs button.active { color: #0f1420; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .daytabs button.active { color: #0f1420; }
+  }
+
+  .daytabs .today-mark {
+    display: block;
+    font-size: 9.5px;
+    font-weight: 500;
+    margin-top: 1px;
+    opacity: 0.85;
+  }
+
+  .daynote {
+    display: none;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--text-muted);
+    background: var(--surface-raised);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 12px;
+  }
+
+  .daynote.show { display: block; }
+
+  /* Next bus hero */
+  .hero {
+    background: var(--next-bg);
+    border: 1px solid var(--next-border);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
+  }
+
+  .hero .label {
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--next-text);
+  }
+
+  .hero .row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-top: 6px;
+    flex-wrap: wrap;
+  }
+
+  .hero .time {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 40px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    line-height: 1;
+  }
+
+  .hero .countdown {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--next-text);
+  }
+
+  .hero .dest {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  .hero .dest .ob { transform: translateY(2px); }
+
+  .hero.none .time { font-size: 18px; color: var(--text-muted); font-family: "Zen Kaku Gothic New", sans-serif; font-weight: 700; }
+
+  .hero-selected {
+    display: none;
+    align-items: baseline;
+    gap: 10px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--next-border);
+    flex-wrap: wrap;
+  }
+
+  .hero-selected.show { display: flex; }
+
+  .hero-selected .sel-label {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--accent-strong);
+  }
+
+  .hero-selected .sel-time {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 22px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: var(--accent-strong);
+  }
+
+  .hero-selected .sel-countdown {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .hero-selected .sel-clear {
+    margin-left: auto;
+    border: none;
+    background: none;
+    font-family: inherit;
+    font-size: 12px;
+    color: var(--text-faint);
+    cursor: pointer;
+    text-decoration: underline;
+    padding: 4px;
+  }
+
+  /* Timetable list */
+  .board {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .board-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px 10px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .board-head .title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  .board-head .now {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 12.5px;
+    color: var(--text-faint);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hourrow {
+    display: flex;
+    border-bottom: 1px solid var(--border-soft);
+    padding: 10px 18px;
+    gap: 14px;
+  }
+
+  .hourrow:last-child { border-bottom: none; }
+
+  .hourrow.current-hour { background: var(--accent-soft); }
+
+  .hour-label {
+    flex: 0 0 40px;
+    font-family: "JetBrains Mono", monospace;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text-faint);
+    padding-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hourrow.current-hour .hour-label { color: var(--accent-strong); }
+
+  .minutes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 8px;
+    flex: 1;
+  }
+
+  .chip {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 14px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    padding: 3px 2px;
+    position: relative;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .chip .mark {
+    font-family: "Zen Kaku Gothic New", sans-serif;
+    font-size: 10.5px;
+    vertical-align: super;
+    margin-left: 1px;
+  }
+
+  .chip .ob { height: 14px; min-width: 14px; font-size: 9.5px; }
+
+  .chip.past { color: var(--past); }
+  .chip.past .ob { opacity: 0.4; }
+
+  .chip.next {
+    color: var(--next-text);
+    font-weight: 700;
+    background: var(--next-bg);
+    border: 1px solid var(--next-border);
+    border-radius: 7px;
+    padding: 2px 7px;
+  }
+
+  .chip.clickable {
+    cursor: pointer;
+    border-radius: 7px;
+    padding: 2px 7px;
+    border: 1px solid transparent;
+  }
+
+  .chip.clickable:hover {
+    background: var(--surface-raised);
+  }
+
+  .chip.selected {
+    color: var(--accent-strong);
+    font-weight: 700;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 7px;
+    padding: 2px 7px;
+  }
+
+  .empty-note {
+    padding: 22px 18px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13.5px;
+  }
+
+  /* Legend */
+  .legend {
+    background: var(--surface-raised);
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 12.5px;
+    color: var(--text-muted);
+    line-height: 1.9;
+    margin-bottom: 16px;
+  }
+
+  .legend .lg-op {
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
+  .legend .lg-op:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+
+  .legend .lg-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .legend b {
+    color: var(--text);
+    font-family: "JetBrains Mono", monospace;
+  }
+
+  .legend .lg-note { font-size: 11.5px; color: var(--text-faint); line-height: 1.7; }
+
+  /* Footer / disclaimer */
+  .notice {
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    padding: 14px 16px;
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--text-muted);
+  }
+
+  .notice strong { color: var(--danger); }
+
+  .notice a { color: var(--accent-strong); text-decoration: none; border-bottom: 1px solid currentColor; }
+  .notice a:hover { opacity: 0.75; }
+
+  .sources {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .sources a { display: block; margin: 3px 0; font-size: 11.5px; }
+
+  /* Official links */
+  .others {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px 16px;
+    margin-bottom: 16px;
+  }
+
+  .others .others-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 3px;
+  }
+
+  .others .others-note {
+    font-size: 11.5px;
+    color: var(--text-faint);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+
+  .op-group { margin-bottom: 12px; }
+  .op-group:last-child { margin-bottom: 0; }
+
+  .op-name {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .op-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .op-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-decoration: none;
+    background: var(--surface-raised);
+    border: 1px solid var(--border-soft);
+    border-radius: 10px;
+    padding: 9px 12px;
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  .op-link:hover { border-color: var(--accent); }
+
+  .op-link .go {
+    color: var(--accent-strong);
+    font-weight: 700;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  footer.meta {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 11px;
+    color: var(--text-faint);
+    line-height: 1.7;
+  }
+
+  button:focus-visible, a:focus-visible, .chip:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .direction button, .daytabs button, .ops button { transition: background 0.15s ease, color 0.15s ease; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="eyebrow">横浜市営バス・相鉄バス・神奈川中央交通</div>
+    <h1>横浜駅 ⇄ 横浜新道</h1>
+    <p class="sub">市営 201・202・208・209系統 ／ 相鉄 浜10系統 ／ 神奈中 01系統</p>
+  </header>
+
+  <div class="ops" role="group" aria-label="バス事業者の表示切替">
+    <button type="button" class="city" data-op="city" aria-pressed="true"><span class="ob city">市</span>市営</button>
+    <button type="button" class="sote" data-op="sote" aria-pressed="true"><span class="ob sote">相</span>相鉄</button>
+    <button type="button" class="kana" data-op="kana" aria-pressed="true"><span class="ob kana">神</span>神奈中</button>
+  </div>
+
+  <div class="direction" role="group" aria-label="方向選択">
+    <button id="dir-out" class="active" onclick="setDirection('out')">
+      <span class="stop-a">横浜駅西口</span>
+      <span class="arrow">→ 発</span>
+      <span class="stop-b">横浜新道 方面</span>
+    </button>
+    <button id="dir-in" onclick="setDirection('in')">
+      <span class="stop-a">横浜新道</span>
+      <span class="arrow">→ 発</span>
+      <span class="stop-b">横浜駅西口 方面</span>
+    </button>
+  </div>
+
+  <div class="daytabs" role="group" aria-label="曜日選択">
+    <button id="day-weekday" onclick="setDay('weekday')">平日<span class="today-mark" id="mark-weekday"></span></button>
+    <button id="day-saturday" onclick="setDay('saturday')">土曜<span class="today-mark" id="mark-saturday"></span></button>
+    <button id="day-holiday" onclick="setDay('holiday')">日曜・祝日<span class="today-mark" id="mark-holiday"></span></button>
+  </div>
+
+  <div class="daynote" id="daynote" role="status"></div>
+
+  <div class="hero" id="hero">
+    <div class="label" id="hero-label">次のバス</div>
+    <div class="row">
+      <div class="time" id="hero-time">--:--</div>
+      <div class="countdown" id="hero-countdown"></div>
+    </div>
+    <div class="dest" id="hero-dest"></div>
+    <div class="hero-selected" id="hero-selected">
+      <span class="sel-label">選択中</span>
+      <span class="sel-time" id="sel-time">--:--</span>
+      <span class="sel-countdown" id="sel-countdown"></span>
+      <button class="sel-clear" onclick="clearSelection()">選択解除</button>
+    </div>
+  </div>
+
+  <div class="board">
+    <div class="board-head">
+      <span class="title" id="board-title">発車時刻</span>
+      <span class="now" id="clock"></span>
+    </div>
+    <div id="board-body"></div>
+    <div class="empty-note" id="board-hint" style="padding:10px 18px; text-align:left; font-size:11.5px;">時刻をタップすると、その便までの残り時間を上に表示します。</div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="others">
+    <div class="others-title">各社の公式時刻表</div>
+    <div class="others-note">ダイヤ改正や臨時運行は、各社の公式ページで最新の時刻をご確認ください。</div>
+
+    <div class="op-group">
+      <div class="op-name"><span class="ob city">市</span>横浜市営バス</div>
+      <div class="op-links">
+        <a class="op-link" href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00091229" target="_blank" rel="noopener">
+          <span>横浜駅西口 系統一覧・時刻表</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00091230" target="_blank" rel="noopener">
+          <span>横浜新道 系統一覧・時刻表</span><span class="go">開く →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="op-group">
+      <div class="op-name"><span class="ob sote">相</span>相鉄バス（浜10系統・三ツ沢グランド経由）</div>
+      <div class="op-links">
+        <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusDiagram?orvCode=00140435&course=0003400006&stopNo=1" target="_blank" rel="noopener">
+          <span>横浜駅西口 発 → 横浜新道方面</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusDiagram?orvCode=00140486&course=0003400048&stopNo=7" target="_blank" rel="noopener">
+          <span>横浜新道 発 → 横浜駅西口ゆき</span><span class="go">開く →</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="op-group">
+      <div class="op-name"><span class="ob kana">神</span>神奈川中央交通（01系統・中山駅ゆき）</div>
+      <div class="op-links">
+        <a class="op-link" href="https://transfer-cloud.navitime.biz/kanachu/courses/timetables?busstop=00020242&course-sequence=0008001802-1" target="_blank" rel="noopener">
+          <span>横浜駅西口 発 → 中山駅ゆき</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer-cloud.navitime.biz/kanachu/courses/timetables?busstop=00023695&course-sequence=0008001515-29" target="_blank" rel="noopener">
+          <span>横浜新道 発 → 横浜駅西口ゆき</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer-cloud.navitime.biz/kanachu/courses?busstop=00023695" target="_blank" rel="noopener">
+          <span>横浜新道 系統・のりば一覧</span><span class="go">開く →</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="notice">
+    <strong>ご利用にあたって</strong>：この時刻表は、横浜市交通局・相鉄バス・神奈川中央交通がそれぞれ公開している時刻表をもとに作成した非公式ツールです。ダイヤ改正・臨時運休・道路渋滞等により実際の時刻と異なる場合があります。お出かけ前には必ず各社の公式サイトで最新の時刻をご確認ください。祝日は「日曜・祝日」の時刻表を選んでください（初期表示は曜日だけで判定しています）。
+    <div class="sources">
+      <a href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00091230" target="_blank" rel="noopener">横浜市交通局 公式：横浜新道 系統一覧</a>
+      <a href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusCourseSearch?busstopId=00140486" target="_blank" rel="noopener">相鉄バス 公式：横浜新道 系統一覧</a>
+      <a href="https://transfer-cloud.navitime.biz/kanachu/courses?busstop=00023695" target="_blank" rel="noopener">神奈川中央交通 公式：横浜新道 系統・時刻表・のりば一覧</a>
+    </div>
+  </div>
+
+  <footer class="meta">
+    データ確認日：市営 2026年8月27日 ／ 相鉄（2025年10月1日改定）・神奈中（2026年12月6日現在）2026年12月7日
+  </footer>
+</div>
+
+<script>
+  // ---- Published timetable data ----
+  // 市営: 横浜市交通局 / 相鉄: 相鉄バス（浜10）/ 神奈中: 神奈川中央交通（01系統）
+  // "out": 横浜駅西口 発 -> 横浜新道方面 / "in": 横浜新道 発 -> 横浜駅西口方面
+  // 各時刻の末尾の記号（●★）は、その事業者の legend で意味を示す。
+  const OPS = {
+    city: { name: "横浜市営バス", short: "市営", badge: "市" },
+    sote: { name: "相鉄バス", short: "相鉄", badge: "相" },
+    kana: { name: "神奈川中央交通", short: "神奈中", badge: "神" }
+  };
+  const OP_ORDER = ["city", "sote", "kana"];
+
+  const DAY_LABEL = { weekday: "平日", saturday: "土曜", holiday: "日曜・祝日" };
+
+  const DATA = {
+    city: {
+      note: "",
+      out: {
+        legend: [
+          ["無印", "202系統（和田町経由）横浜駅西口ゆき運行区間 ／ 201・209系統 和田町方面"],
+          ["●", "208系統（市民病院経由）横浜駅西口ゆき運行区間"],
+          ["★", "202系統 岡沢下ゆき"]
+        ],
+        weekday: {
+          6: ["07","21","31","41","52"],
+          7: ["03","15","27●","39","49"],
+          8: ["01●","15","30","45"],
+          9: ["00●","22","40"],
+          10: ["00●","20","40"],
+          11: ["00●","20","40"],
+          12: ["00●","20","40"],
+          13: ["00●","20","40"],
+          14: ["00●","20","40"],
+          15: ["00","15","30","45"],
+          16: ["00","15","30","45"],
+          17: ["00","15","30","45"],
+          18: ["00","15","30","45"],
+          19: ["00","15","30","45"],
+          20: ["00","15","35","55"],
+          21: ["15","35","55"],
+          22: ["20","45★"]
+        },
+        saturday: {
+          6: ["10","45"],
+          7: ["20","45"],
+          8: ["15","35","55"],
+          9: ["15","35","55"],
+          10: ["11","28","45"],
+          11: ["05","25","45"],
+          12: ["05","25","45"],
+          13: ["05","25","45"],
+          14: ["05","25","45"],
+          15: ["00","15","30","45"],
+          16: ["00","15","30","45"],
+          17: ["05","25","45"],
+          18: ["05","25","45"],
+          19: ["05","35"],
+          20: ["08","45"],
+          21: ["15","45"],
+          22: ["15","45★"]
+        },
+        holiday: {
+          6: ["10","45"],
+          7: ["20","45"],
+          8: ["15","35","55"],
+          9: ["15","35","55"],
+          10: ["11","28","45"],
+          11: ["05","25","45"],
+          12: ["05","25","45"],
+          13: ["05","25","44"],
+          14: ["05","25","45"],
+          15: ["00","15","30","45"],
+          16: ["00","15","30","45"],
+          17: ["05","25","45"],
+          18: ["05","25","45"],
+          19: ["05","35"],
+          20: ["08","45"],
+          21: ["15","45"],
+          22: ["15","45★"]
+        }
+      },
+      in: {
+        legend: [
+          ["無印", "202系統（三ツ沢上町駅前経由）横浜駅西口ゆき"],
+          ["●", "208系統（市民病院経由）横浜駅西口ゆき"],
+          ["★", "岡沢下ゆき（横浜駅方面ではありません）"]
+        ],
+        weekday: {
+          5: ["51"],
+          6: ["08","27","41","51"],
+          7: ["01","13","24","36","49●"],
+          8: ["01","11","24●","38","53"],
+          9: ["08","23●","45"],
+          10: ["03","23●","43"],
+          11: ["03","23●","43"],
+          12: ["03","23●","43"],
+          13: ["03","23●","43"],
+          14: ["03","25●","45"],
+          15: ["05","25","40","55"],
+          16: ["10","25","40","55"],
+          17: ["10","25","40","55"],
+          18: ["10","25","40","55"],
+          19: ["10","25","35","50"],
+          20: ["05","20","35","55"],
+          21: ["15","34","54"],
+          22: ["14","39"],
+          23: ["04★"]
+        },
+        saturday: {
+          5: ["51"],
+          6: ["09","29"],
+          7: ["04","39"],
+          8: ["07","37","57"],
+          9: ["17","37","57"],
+          10: ["17","33","50"],
+          11: ["07","27","47"],
+          12: ["09","29","49"],
+          13: ["09","29","49"],
+          14: ["09","30","50"],
+          15: ["10","25","40","55"],
+          16: ["10","25","40","55"],
+          17: ["10","31","51"],
+          18: ["11","31","50"],
+          19: ["07","27","57"],
+          20: ["27"],
+          21: ["04","34"],
+          22: ["04","34"],
+          23: ["04★"]
+        },
+        holiday: {
+          5: ["51"],
+          6: ["09","29"],
+          7: ["04","39"],
+          8: ["07","37","57"],
+          9: ["17","37","57"],
+          10: ["17","33","50"],
+          11: ["07","27","47"],
+          12: ["09","29","49"],
+          13: ["09","29","49"],
+          14: ["09","30","50"],
+          15: ["10","25","40","55"],
+          16: ["10","25","40","55"],
+          17: ["10","31","51"],
+          18: ["11","31","50"],
+          19: ["07","27","57"],
+          20: ["27"],
+          21: ["04","34"],
+          22: ["04","34"],
+          23: ["04★"]
+        }
+      }
+    },
+
+    // 相鉄バス 浜10系統。公式時刻表（2025年10月1日改定）に土曜・休日の設定が無い＝平日のみ。
+    sote: {
+      note: "浜10系統は平日のみの運行です（公式時刻表に土曜・休日の設定がありません）。",
+      out: {
+        legend: [
+          ["無印", "浜10【横浜国大循環】横浜駅西口ゆき（三ツ沢グランド経由。途中で横浜新道に停車し、横浜駅西口へ戻ります）"],
+          ["●", "浜10 三ツ沢グランド・横浜国大経由 横浜新道ゆき（横浜新道止まり）"]
+        ],
+        weekday: {
+          7: ["48"],
+          8: ["03","13","20●","27"],
+          9: ["19●","43●","58●"],
+          12: ["12","30"],
+          14: ["16","48"],
+          16: ["28"],
+          17: ["25"],
+          18: ["03"],
+          19: ["03"],
+          20: ["03"]
+        },
+        saturday: {},
+        holiday: {}
+      },
+      in: {
+        legend: [
+          ["無印", "浜10 三ツ沢グランド経由 横浜駅西口ゆき"]
+        ],
+        weekday: {
+          7: ["12"],
+          8: ["17","32","42","56"],
+          12: ["41","59"],
+          14: ["45"],
+          15: ["17"],
+          16: ["37","58"],
+          17: ["57"],
+          18: ["13","35"],
+          19: ["33"],
+          20: ["31"]
+        },
+        saturday: {},
+        holiday: {}
+      }
+    },
+
+    // 神奈川中央交通 01系統（横浜駅西口 ⇄ 中山駅、三ツ沢西町・横浜新道・梅の木経由）
+    kana: {
+      note: "",
+      out: {
+        legend: [
+          ["無印", "01系統 中山駅ゆき（三ツ沢西町・梅の木経由。途中で横浜新道に停車します）"]
+        ],
+        weekday: {
+          7: ["13","31","52"],
+          8: ["45"],
+          10: ["14"],
+          11: ["28"],
+          12: ["56"],
+          14: ["30"],
+          15: ["31"],
+          16: ["45"],
+          17: ["53"],
+          18: ["58"],
+          19: ["53"],
+          20: ["27"]
+        },
+        saturday: {
+          7: ["10","55"],
+          8: ["45"],
+          10: ["08"],
+          11: ["30"],
+          12: ["43"],
+          13: ["38"],
+          14: ["38"],
+          15: ["38"],
+          16: ["38"],
+          17: ["38"],
+          18: ["38"],
+          19: ["38"]
+        },
+        holiday: {
+          7: ["10","55"],
+          8: ["45"],
+          10: ["08"],
+          11: ["30"],
+          12: ["38"],
+          13: ["38"],
+          14: ["38"],
+          15: ["38"],
+          16: ["38"],
+          17: ["38"],
+          18: ["38"],
+          19: ["38"]
+        }
+      },
+      in: {
+        legend: [
+          ["無印", "01系統 横浜駅西口ゆき（三ツ沢西町経由）"]
+        ],
+        weekday: {
+          6: ["42"],
+          7: ["21"],
+          8: ["19"],
+          9: ["35"],
+          10: ["58"],
+          12: ["18"],
+          13: ["46"],
+          14: ["58"],
+          16: ["08"],
+          17: ["12","47"],
+          18: ["23","54"],
+          19: ["26"],
+          20: ["01"],
+          21: ["26"]
+        },
+        saturday: {
+          6: ["41"],
+          7: ["22"],
+          8: ["12"],
+          9: ["37"],
+          10: ["51"],
+          11: ["56"],
+          12: ["56"],
+          13: ["56"],
+          14: ["56"],
+          15: ["57"],
+          16: ["59"],
+          18: ["04"],
+          19: ["03"],
+          21: ["26"]
+        },
+        holiday: {
+          6: ["41"],
+          7: ["22"],
+          8: ["12"],
+          9: ["31"],
+          10: ["48"],
+          11: ["57"],
+          12: ["57"],
+          13: ["57"],
+          14: ["57"],
+          15: ["57"],
+          16: ["59"],
+          18: ["04"],
+          19: ["03"],
+          21: ["26"]
+        }
+      }
+    }
+  };
+
+  const STORE_KEY = "ynubus.ops";
+
+  let state = {
+    direction: "out",
+    day: "weekday",
+    ops: { city: true, sote: true, kana: true },
+    selected: null // { key, op, h, min, mark, total } of a manually-tapped upcoming bus, or null
+  };
+
+  function loadOps() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+      if (saved && OP_ORDER.some(op => saved[op])) {
+        OP_ORDER.forEach(op => { state.ops[op] = !!saved[op]; });
+      }
+    } catch (e) { /* storage unavailable: keep defaults */ }
+  }
+
+  function saveOps() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state.ops)); } catch (e) { /* ignore */ }
+  }
+
+  function detectToday() {
+    const d = new Date().getDay(); // 0 Sun .. 6 Sat
+    if (d === 0) return "holiday";
+    if (d === 6) return "saturday";
+    return "weekday";
+  }
+
+  function setDirection(dir) {
+    state.direction = dir;
+    state.selected = null;
+    document.getElementById("dir-out").classList.toggle("active", dir === "out");
+    document.getElementById("dir-in").classList.toggle("active", dir === "in");
+    render();
+  }
+
+  function setDay(day) {
+    state.day = day;
+    state.selected = null;
+    ["weekday", "saturday", "holiday"].forEach(d => {
+      document.getElementById("day-" + d).classList.toggle("active", d === day);
+    });
+    render();
+  }
+
+  function toggleOp(op) {
+    const on = OP_ORDER.filter(o => state.ops[o]);
+    if (state.ops[op] && on.length === 1) return; // keep at least one operator visible
+    state.ops[op] = !state.ops[op];
+    state.selected = null;
+    saveOps();
+    syncOpButtons();
+    render();
+  }
+
+  function syncOpButtons() {
+    document.querySelectorAll(".ops button").forEach(b => {
+      b.setAttribute("aria-pressed", state.ops[b.dataset.op] ? "true" : "false");
+    });
+  }
+
+  function selectBus(bus) {
+    if (state.selected && state.selected.key === bus.key) {
+      state.selected = null; // tapping the same chip again clears it
+    } else {
+      state.selected = bus;
+    }
+    render();
+  }
+
+  function clearSelection() {
+    state.selected = null;
+    render();
+  }
+
+  function pad(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function markOf(raw) {
+    const m = raw.match(/[●★]/);
+    return m ? m[0] : "";
+  }
+
+  function destFor(op, mark) {
+    const set = DATA[op][state.direction];
+    const found = set.legend.find(l => l[0] === mark || (mark === "" && l[0] === "無印"));
+    return found ? found[1] : "";
+  }
+
+  function badge(op) {
+    const s = document.createElement("span");
+    s.className = "ob " + op;
+    s.textContent = OPS[op].badge;
+    s.title = OPS[op].name;
+    return s;
+  }
+
+  // All departures of the selected operators for the current direction/day.
+  function collect() {
+    const list = [];
+    OP_ORDER.forEach(op => {
+      if (!state.ops[op]) return;
+      const table = DATA[op][state.direction][state.day] || {};
+      Object.keys(table).forEach(hStr => {
+        const h = parseInt(hStr, 10);
+        table[hStr].forEach(raw => {
+          const min = parseInt(raw, 10);
+          const total = h * 60 + min;
+          list.push({ op, h, min, mark: markOf(raw), total, key: op + ":" + total });
+        });
+      });
+    });
+    list.sort((a, b) => a.total - b.total || OP_ORDER.indexOf(a.op) - OP_ORDER.indexOf(b.op));
+    return list;
+  }
+
+  function setDest(el, bus) {
+    el.textContent = "";
+    el.appendChild(badge(bus.op));
+    const t = document.createElement("span");
+    t.textContent = OPS[bus.op].name + "　" + destFor(bus.op, bus.mark);
+    el.appendChild(t);
+  }
+
+  function render() {
+    const now = new Date();
+    const curHour = now.getHours();
+    const curMin = now.getMinutes();
+    const curTotal = curHour * 60 + curMin;
+    const isToday = state.day === detectToday();
+    const activeOps = OP_ORDER.filter(op => state.ops[op]);
+    const multi = activeOps.length > 1;
+    const all = collect();
+
+    // A previously-tapped bus that has since departed is no longer useful — clear it.
+    if (state.selected && (!isToday || state.selected.total < curTotal)) {
+      state.selected = null;
+    }
+
+    document.getElementById("board-title").textContent =
+      (state.direction === "out" ? "横浜駅西口 発" : "横浜新道 発") + " 時刻表";
+    document.getElementById("clock").textContent = "現在 " + pad(curHour) + ":" + pad(curMin);
+    document.getElementById("board-hint").style.display = isToday ? "" : "none";
+
+    // Operators with no service in this direction/day
+    const missing = activeOps.filter(op => {
+      const t = DATA[op][state.direction][state.day] || {};
+      return Object.keys(t).length === 0;
+    });
+    const dn = document.getElementById("daynote");
+    if (missing.length) {
+      dn.textContent = missing.map(op => OPS[op].name).join("・") +
+        "は、" + DAY_LABEL[state.day] + "の運行がありません。";
+      dn.classList.add("show");
+    } else {
+      dn.textContent = "";
+      dn.classList.remove("show");
+    }
+
+    // Next bus
+    const next = isToday ? all.find(d => d.total >= curTotal) : all[0];
+    const hero = document.getElementById("hero");
+    const heroLabel = document.getElementById("hero-label");
+    const heroTime = document.getElementById("hero-time");
+    const heroCountdown = document.getElementById("hero-countdown");
+    const heroDest = document.getElementById("hero-dest");
+
+    heroLabel.textContent = isToday ? "次のバス" : "始発（" + DAY_LABEL[state.day] + "）";
+    if (next) {
+      hero.classList.remove("none");
+      heroTime.textContent = pad(next.h) + ":" + pad(next.min);
+      if (isToday) {
+        const diff = next.total - curTotal;
+        heroCountdown.textContent = diff <= 0 ? "まもなく発車" : "あと " + diff + " 分";
+      } else {
+        heroCountdown.textContent = "";
+      }
+      setDest(heroDest, next);
+    } else {
+      hero.classList.add("none");
+      heroCountdown.textContent = "";
+      heroDest.textContent = "";
+      if (all.length === 0) {
+        heroTime.textContent = "この曜日の運行はありません";
+      } else {
+        heroTime.textContent = "本日の運行は終了しました";
+        heroDest.textContent = "翌日の始発をご確認ください";
+      }
+    }
+
+    // Manually-selected bus (tapped in the list below), shown alongside the automatic "next bus"
+    const selEl = document.getElementById("hero-selected");
+    if (state.selected && !(next && state.selected.key === next.key)) {
+      const sel = state.selected;
+      const diff = sel.total - curTotal;
+      document.getElementById("sel-time").textContent = pad(sel.h) + ":" + pad(sel.min);
+      document.getElementById("sel-countdown").textContent =
+        (diff <= 0 ? "まもなく発車" : "あと " + diff + " 分") + "　" +
+        OPS[sel.op].short + "　" + destFor(sel.op, sel.mark);
+      selEl.classList.add("show");
+    } else {
+      selEl.classList.remove("show");
+    }
+
+    // Hour rows
+    const body = document.getElementById("board-body");
+    body.innerHTML = "";
+    const hours = Array.from(new Set(all.map(d => d.h))).sort((a, b) => a - b);
+
+    if (hours.length === 0) {
+      body.innerHTML = '<div class="empty-note">この曜日の運行はありません</div>';
+    }
+
+    hours.forEach(h => {
+      const row = document.createElement("div");
+      row.className = "hourrow" + (h === curHour && isToday ? " current-hour" : "");
+
+      const label = document.createElement("div");
+      label.className = "hour-label";
+      label.textContent = h + "時";
+      row.appendChild(label);
+
+      const mins = document.createElement("div");
+      mins.className = "minutes";
+
+      all.filter(d => d.h === h).forEach(bus => {
+        const chip = document.createElement("span");
+        const isNext = next && isToday && bus.key === next.key;
+        const isSelected = state.selected && state.selected.key === bus.key;
+        const isPast = isToday && bus.total < curTotal;
+        let cls = "chip";
+        if (isToday) {
+          if (isSelected && !isNext) cls += " selected";
+          else if (isNext) cls += " next";
+          else if (isPast) cls += " past";
+        }
+        const tappable = isToday && !isPast;
+        if (tappable) cls += " clickable";
+        chip.className = cls;
+        if (multi) chip.appendChild(badge(bus.op));
+        chip.appendChild(document.createTextNode(pad(bus.min)));
+        if (bus.mark) {
+          const m = document.createElement("span");
+          m.className = "mark";
+          m.textContent = bus.mark;
+          chip.appendChild(m);
+        }
+        const desc = pad(bus.h) + "時" + pad(bus.min) + "分発 " + OPS[bus.op].name + " " + destFor(bus.op, bus.mark);
+        if (tappable) {
+          chip.setAttribute("role", "button");
+          chip.setAttribute("tabindex", "0");
+          chip.setAttribute("aria-label", desc + "、タップして残り時間を表示");
+          chip.addEventListener("click", () => selectBus(bus));
+          chip.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectBus(bus); }
+          });
+        } else {
+          chip.setAttribute("aria-label", desc);
+        }
+        mins.appendChild(chip);
+      });
+
+      row.appendChild(mins);
+      body.appendChild(row);
+    });
+
+    // Legend (one block per visible operator)
+    const legendEl = document.getElementById("legend");
+    legendEl.innerHTML = "";
+    activeOps.forEach(op => {
+      const set = DATA[op][state.direction];
+      const block = document.createElement("div");
+      block.className = "lg-op";
+      const name = document.createElement("div");
+      name.className = "lg-name";
+      name.appendChild(badge(op));
+      name.appendChild(document.createTextNode(OPS[op].name));
+      block.appendChild(name);
+      set.legend.forEach(l => {
+        const line = document.createElement("div");
+        const b = document.createElement("b");
+        b.textContent = l[0];
+        line.appendChild(b);
+        line.appendChild(document.createTextNode("  " + l[1]));
+        block.appendChild(line);
+      });
+      if (DATA[op].note) {
+        const n = document.createElement("div");
+        n.className = "lg-note";
+        n.textContent = DATA[op].note;
+        block.appendChild(n);
+      }
+      legendEl.appendChild(block);
+    });
+  }
+
+  function markToday() {
+    const today = detectToday();
+    ["weekday", "saturday", "holiday"].forEach(d => {
+      document.getElementById("mark-" + d).textContent = d === today ? "・本日" : "";
+    });
+  }
+
+  // init
+  loadOps();
+  syncOpButtons();
+  document.querySelectorAll(".ops button").forEach(b => {
+    b.addEventListener("click", () => toggleOp(b.dataset.op));
+  });
+  markToday();
+  setDay(detectToday());
+  setInterval(render, 30000);
+</script>
+</body>
+</html>
