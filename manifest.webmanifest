@@ -1,0 +1,16 @@
+{
+  "name": "横浜新道バス時刻表",
+  "short_name": "新道バス",
+  "description": "横浜駅西口と横浜新道を結ぶバス（市営・相鉄・神奈中）の時刻表",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf1f6",
+  "theme_color": "#1f5fa8",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -4,6 +4,13 @@
 <meta charset="utf-8">
 <title>横浜新道バス時刻表</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#1f5fa8">
+<link rel="manifest" href="manifest.webmanifest?v=20261207">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261207">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261207">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="新道バス">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -631,6 +638,86 @@
     white-space: nowrap;
   }
 
+  /* Add-to-home-screen card */
+  .install {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    padding: 14px 16px 16px;
+    margin-bottom: 16px;
+  }
+
+  .install .install-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .install .install-lead {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 10px;
+  }
+
+  .install-btn {
+    display: block;
+    width: 100%;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 12px;
+    border-radius: 11px;
+    cursor: pointer;
+    margin-bottom: 10px;
+  }
+
+  .install-btn[hidden] { display: none; }
+
+  :root[data-theme="dark"] .install-btn { color: #0f1420; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .install-btn { color: #0f1420; }
+  }
+
+  .install-steps {
+    margin: 0 0 12px;
+    padding-left: 1.4em;
+    font-size: 12.5px;
+    line-height: 1.9;
+    color: var(--text);
+  }
+
+  .install-steps b { color: var(--accent-strong); }
+
+  .install .qr {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .install .qr img {
+    width: 112px;
+    height: 112px;
+    flex: none;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: #fff;
+  }
+
+  .install .qr p {
+    margin: 0;
+    font-size: 11.5px;
+    line-height: 1.7;
+    color: var(--text-muted);
+  }
+
   footer.meta {
     text-align: center;
     margin-top: 18px;
@@ -751,6 +838,17 @@
           <span>横浜新道 系統・のりば一覧</span><span class="go">開く →</span>
         </a>
       </div>
+    </div>
+  </div>
+
+  <div class="install" id="install">
+    <div class="install-title">スマホのホーム画面に登録</div>
+    <div class="install-lead">登録すると、アイコンをタップするだけで開けます。電波が弱い場所でも時刻表を見られます。</div>
+    <button type="button" class="install-btn" id="install-btn" hidden>ホーム画面に追加</button>
+    <ol class="install-steps" id="install-steps"></ol>
+    <div class="qr">
+      <img src="qr.svg?v=20261207" width="112" height="112" alt="このページを開くQRコード">
+      <p>スマホのカメラでこのQRコードを読み取ると、このページが開きます。開いたあと、上の方法で登録してください。</p>
     </div>
   </div>
 
@@ -1385,6 +1483,49 @@
   markToday();
   setDay(detectToday());
   setInterval(render, 30000);
+
+  // ---- Add to home screen ----
+  (function () {
+    const card = document.getElementById("install");
+    const btn = document.getElementById("install-btn");
+    const steps = document.getElementById("install-steps");
+    const standalone = (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+      window.navigator.standalone === true;
+    if (standalone) { card.hidden = true; return; } // already installed
+
+    const ua = navigator.userAgent;
+    const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    const isAndroid = /Android/.test(ua);
+    const lines = isIOS
+      ? ["Safari で開き、下の <b>共有ボタン</b>（四角から上向きの矢印）をタップ", "<b>「ホーム画面に追加」</b>を選ぶ", "右上の <b>「追加」</b> をタップ"]
+      : isAndroid
+        ? ["上の <b>「ホーム画面に追加」</b> ボタンをタップ（出ない場合は Chrome の <b>︙</b> メニューから <b>「ホーム画面に追加」</b> か <b>「アプリをインストール」</b>）", "確認画面で <b>「追加」</b> または <b>「インストール」</b> をタップ"]
+        : ["スマホのブラウザーでこのページを開く（下のQRコードが使えます）", "iPhone は Safari の共有ボタンから <b>「ホーム画面に追加」</b>、Android は Chrome の <b>︙</b> メニューから <b>「ホーム画面に追加」</b>"];
+    steps.innerHTML = lines.map(l => "<li>" + l + "</li>").join("");
+
+    // Android / desktop Chrome: show our own button when the browser offers installation.
+    let deferred = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferred = e;
+      btn.hidden = false;
+    });
+    btn.addEventListener("click", async () => {
+      if (!deferred) return;
+      deferred.prompt();
+      try { await deferred.userChoice; } catch (err) { /* ignore */ }
+      deferred = null;
+      btn.hidden = true;
+    });
+    window.addEventListener("appinstalled", () => { card.hidden = true; });
+  })();
+
+  // Offline support (only over http/https, not file://)
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("sw.js?v=20261207").catch(() => { /* ignore */ });
+    });
+  }
 </script>
 </body>
 </html>
