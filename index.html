@@ -2,12 +2,12 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<title>横浜新道バス時刻表</title>
+<title>横浜新道・岡沢町バス時刻表</title>
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="theme-color" content="#1f5fa8">
-<link rel="manifest" href="manifest.webmanifest?v=20261207b">
-<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261207b">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261207b">
+<link rel="manifest" href="manifest.webmanifest?v=20261207c">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=20261207c">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=20261207c">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="新道バス">
@@ -193,6 +193,42 @@
   .ops button.city { --c: var(--op-city); }
   .ops button.sote { --c: var(--op-sote); }
   .ops button.kana { --c: var(--op-kana); }
+
+  /* Stop switch (横浜新道 / 岡沢町) */
+  .stops {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .stops .stops-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    padding-right: 4px;
+    flex: none;
+  }
+
+  .stops button {
+    flex: 1;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 10px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+
+  .stops button.active {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-strong);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
 
   /* Direction switch */
   .direction {
@@ -619,6 +655,12 @@
 
   .legend .lg-note { font-size: 11.5px; color: var(--text-faint); line-height: 1.7; }
 
+  .legend > .lg-note {
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-soft);
+  }
+
   /* Footer / disclaimer */
   .notice {
     border: 1px dashed var(--border);
@@ -803,7 +845,7 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .direction button, .daytabs button, .ops button { transition: background 0.15s ease, color 0.15s ease; }
+    .direction button, .daytabs button, .ops button, .stops button { transition: background 0.15s ease, color 0.15s ease; }
   }
 </style>
 </head>
@@ -811,9 +853,15 @@
 <div class="app">
   <header class="top">
     <div class="eyebrow">横浜市営バス・相鉄バス・神奈川中央交通</div>
-    <h1>横浜駅 ⇄ 横浜新道</h1>
-    <p class="sub">市営 201・202・208・209・329系統 ／ 相鉄 浜10系統 ／ 神奈中 01系統（のりばは系統ごとに違います）</p>
+    <h1 id="title-main">横浜駅 ⇄ 横浜新道</h1>
+    <p class="sub" id="title-sub">市営 201・202・208・209・329系統 ／ 相鉄 浜10系統 ／ 神奈中 01系統（のりばは系統ごとに違います）</p>
   </header>
+
+  <div class="stops" role="group" aria-label="行き先のバス停">
+    <span class="stops-label">バス停</span>
+    <button type="button" id="stop-shindo" class="active" onclick="setStop('shindo')">横浜新道</button>
+    <button type="button" id="stop-okazawa" onclick="setStop('okazawa')">岡沢町</button>
+  </div>
 
   <div class="ops" role="group" aria-label="バス事業者の表示切替">
     <button type="button" class="city" data-op="city" aria-pressed="true"><span class="ob city">市</span>市営</button>
@@ -825,10 +873,10 @@
     <button id="dir-out" class="active" onclick="setDirection('out')">
       <span class="stop-a">横浜駅西口</span>
       <span class="arrow">→ 発</span>
-      <span class="stop-b">横浜新道 方面</span>
+      <span class="stop-b" id="dir-out-b">横浜新道 方面</span>
     </button>
     <button id="dir-in" onclick="setDirection('in')">
-      <span class="stop-a">横浜新道</span>
+      <span class="stop-a" id="dir-in-a">横浜新道</span>
       <span class="arrow">→ 発</span>
       <span class="stop-b">横浜駅西口 方面</span>
     </button>
@@ -883,17 +931,29 @@
         <a class="op-link" href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00091230" target="_blank" rel="noopener">
           <span>横浜新道 系統一覧・時刻表</span><span class="go">開く →</span>
         </a>
+        <a class="op-link" href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00090142" target="_blank" rel="noopener">
+          <span>岡沢町 系統一覧・時刻表</span><span class="go">開く →</span>
+        </a>
       </div>
     </div>
 
     <div class="op-group">
-      <div class="op-name"><span class="ob sote">相</span>相鉄バス（浜10系統・三ツ沢グランド経由）</div>
+      <div class="op-name"><span class="ob sote">相</span>相鉄バス（浜10系統・浜5系統）</div>
       <div class="op-links">
         <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusDiagram?orvCode=00140435&course=0003400006&stopNo=1" target="_blank" rel="noopener">
           <span>横浜駅西口 発 → 横浜新道方面</span><span class="go">開く →</span>
         </a>
         <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusDiagram?orvCode=00140486&course=0003400048&stopNo=7" target="_blank" rel="noopener">
-          <span>横浜新道 発 → 横浜駅西口ゆき</span><span class="go">開く →</span>
+          <span>横浜新道 発 → 横浜駅西口ゆき（浜10）</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusCourseSearch?busstopId=00140485" target="_blank" rel="noopener">
+          <span>岡沢町 系統一覧</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusDiagram?orvCode=00140485&course=0003400123&stopNo=3" target="_blank" rel="noopener">
+          <span>岡沢町 発 → 横浜駅西口ゆき（浜5・のりばB）</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusDiagram?orvCode=00140485&course=0003400048&stopNo=8" target="_blank" rel="noopener">
+          <span>岡沢町 発 → 横浜駅西口ゆき（浜10・のりばA）</span><span class="go">開く →</span>
         </a>
       </div>
     </div>
@@ -910,6 +970,12 @@
         <a class="op-link" href="https://transfer-cloud.navitime.biz/kanachu/courses?busstop=00023695" target="_blank" rel="noopener">
           <span>横浜新道 系統・のりば一覧</span><span class="go">開く →</span>
         </a>
+        <a class="op-link" href="https://transfer-cloud.navitime.biz/kanachu/courses/timetables?busstop=00023696&course-sequence=0008001515-30" target="_blank" rel="noopener">
+          <span>岡沢町 発 → 横浜駅西口ゆき</span><span class="go">開く →</span>
+        </a>
+        <a class="op-link" href="https://transfer-cloud.navitime.biz/kanachu/courses?busstop=00023696" target="_blank" rel="noopener">
+          <span>岡沢町 系統・のりば一覧</span><span class="go">開く →</span>
+        </a>
       </div>
     </div>
   </div>
@@ -920,7 +986,7 @@
     <button type="button" class="install-btn" id="install-btn" hidden>ホーム画面に追加</button>
     <ol class="install-steps" id="install-steps"></ol>
     <div class="qr">
-      <img src="qr.svg?v=20261207b" width="112" height="112" alt="このページを開くQRコード">
+      <img src="qr.svg?v=20261207c" width="112" height="112" alt="このページを開くQRコード">
       <p>スマホのカメラでこのQRコードを読み取ると、このページが開きます。開いたあと、上の方法で登録してください。</p>
     </div>
   </div>
@@ -931,17 +997,21 @@
       <a href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00091230" target="_blank" rel="noopener">横浜市交通局 公式：横浜新道 系統一覧</a>
       <a href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusCourseSearch?busstopId=00140486" target="_blank" rel="noopener">相鉄バス 公式：横浜新道 系統一覧</a>
       <a href="https://transfer-cloud.navitime.biz/kanachu/courses?busstop=00023695" target="_blank" rel="noopener">神奈川中央交通 公式：横浜新道 系統・時刻表・のりば一覧</a>
+      <a href="https://navi.hamabus.city.yokohama.lg.jp/koutuu/pc/diagram/BusCourseSearch?busstopId=00090142" target="_blank" rel="noopener">横浜市交通局 公式：岡沢町 系統一覧</a>
+      <a href="https://transfer.navitime.biz/sotetsu/pc/diagram/BusCourseSearch?busstopId=00140485" target="_blank" rel="noopener">相鉄バス 公式：岡沢町 系統一覧</a>
+      <a href="https://transfer-cloud.navitime.biz/kanachu/courses?busstop=00023696" target="_blank" rel="noopener">神奈川中央交通 公式：岡沢町 系統・時刻表・のりば一覧</a>
     </div>
   </div>
 
   <footer class="meta">
-    データ確認日：市営 2026年8月27日（329系統は2026年12月7日）／ 相鉄（2025年10月1日改定）・神奈中（2026年12月6日現在）2026年12月7日
+    データ確認日：市営 2026年8月27日（329系統・岡沢町は2026年12月7日）／ 相鉄（2025年10月1日改定）・神奈中（2026年12月6日現在）2026年12月7日（岡沢町も同日）
   </footer>
 </div>
 
 <script>
   // ---- Published timetable data ----
   // 市営: 横浜市交通局 / 相鉄: 相鉄バス（浜10）/ 神奈中: 神奈川中央交通（01系統）
+  // 横浜新道の時刻（DATA_SHINDO）。岡沢町は DATA_OKZ（下）。
   // "out": 横浜駅西口 発 -> 横浜新道方面 / "in": 横浜新道 発 -> 横浜駅西口方面
   // 各時刻の末尾の記号（●★◆▲■）は、その事業者の legend で系統・のりば・行先に結びつく。
   // legend の各行: [記号, 系統, 横浜駅西口のりば（out のみ）, 説明, 記号を画面に出すか]
@@ -955,7 +1025,7 @@
 
   const DAY_LABEL = { weekday: "平日", saturday: "土曜", holiday: "日曜・祝日" };
 
-  const DATA = {
+  const DATA_SHINDO = {
     city: {
       note: "",
       out: {
@@ -1250,9 +1320,413 @@
     }
   };
 
+  // 岡沢町（横浜新道の隣のバス停）。"out": 横浜駅西口 発 -> 岡沢町 / "in": 岡沢町 発 -> 横浜駅西口
+  // 市営・相鉄はループ運行のため、同じ便が行き（横浜駅西口→岡沢町）と帰り（岡沢町→横浜駅西口）の両方に使われます。
+  // 「in」の のりば列は岡沢町側ののりば（市営・神奈中は番号、相鉄は A・B）。確認日 2026-12-07。
+  const DATA_OKZ = {
+    city: {
+      note: "",
+      out: {
+        legend: [
+          ["無印", "202", "11", "和田町・横浜新道を経て岡沢町へ（約20〜28分）。岡沢町のあとは三ツ沢上町駅前経由で横浜駅西口へ戻ります", false],
+          ["●", "208", "11", "和田町・横浜新道を経て岡沢町へ（約24〜27分）。岡沢町のあとは市民病院経由で横浜駅西口へ戻ります", false],
+          ["★", "202", "11", "岡沢下ゆき。和田町・横浜新道を経て岡沢町へ（約20分）、次の岡沢下が終点です", true],
+          ["◆", "329", "14", "急行。国大西・横浜新道を経て岡沢町へ（約29分）。岡沢町のあとは三ツ沢上町駅前経由で横浜駅西口へ戻ります", false],
+          ["▲", "201", "14", "三ツ沢を通って岡沢町へ（約16分）。岡沢町のあとは横浜新道・和田町経由で横浜駅西口へ戻ります（平日は国大西にも寄ります）", false],
+          ["■", "209", "6", "平日。市民病院経由で岡沢町へ（約18分）。岡沢町のあとは横浜新道・和田町経由で横浜駅西口へ戻ります", false]
+        ],
+        weekday: {
+          6: ["07", "21", "31", "41", "52"],
+          7: ["03", "15", "27●", "39", "49", "54◆"],
+          8: ["01●", "13▲", "15", "19◆", "24◆", "30", "45"],
+          9: ["00●", "02◆", "10▲", "22", "40"],
+          10: ["00●", "11▲", "20", "40"],
+          11: ["00●", "20", "40", "50■"],
+          12: ["00●", "20", "22▲", "40", "50■"],
+          13: ["00●", "20", "22▲", "40", "50■"],
+          14: ["00●", "20", "35▲", "40"],
+          15: ["00", "15", "30", "45"],
+          16: ["00", "00▲", "15", "30", "45"],
+          17: ["00", "15", "30", "45"],
+          18: ["00", "15", "30", "45"],
+          19: ["00", "15", "30", "45"],
+          20: ["00", "15", "35", "55"],
+          21: ["15", "35", "55"],
+          22: ["20", "45★"]
+        },
+        saturday: {
+          6: ["10", "45"],
+          7: ["20", "45"],
+          8: ["15", "35", "55"],
+          9: ["00▲", "15", "35", "55"],
+          10: ["11", "28", "45"],
+          11: ["00▲", "05", "25", "45"],
+          12: ["00▲", "05", "25", "45"],
+          13: ["00▲", "05", "25", "45"],
+          14: ["00▲", "05", "25", "45"],
+          15: ["00", "00▲", "15", "30", "45"],
+          16: ["00", "00▲", "15", "30", "45"],
+          17: ["05", "25", "45"],
+          18: ["05", "25", "45"],
+          19: ["05", "35"],
+          20: ["08", "45"],
+          21: ["15", "45"],
+          22: ["15", "45★"]
+        },
+        holiday: {
+          6: ["10", "45"],
+          7: ["20", "45"],
+          8: ["15", "35", "55"],
+          9: ["00▲", "15", "35", "55"],
+          10: ["11", "28", "45"],
+          11: ["00▲", "05", "25", "45"],
+          12: ["00▲", "05", "25", "45"],
+          13: ["00▲", "05", "25", "44"],
+          14: ["00▲", "05", "25", "45"],
+          15: ["00", "00▲", "15", "30", "45"],
+          16: ["00", "00▲", "15", "30", "45"],
+          17: ["05", "25", "45"],
+          18: ["05", "25", "45"],
+          19: ["05", "35"],
+          20: ["08", "45"],
+          21: ["15", "45"],
+          22: ["15", "45★"]
+        }
+      },
+      "in": {
+        legend: [
+          ["無印", "202", "2", "三ツ沢上町駅前経由 横浜駅西口ゆき（約14〜22分）", false],
+          ["●", "208", "2", "市民病院経由 横浜駅西口ゆき（約18〜20分）", false],
+          ["★", "202", "2", "岡沢下ゆき（横浜駅方面ではありません）", true],
+          ["◆", "329", "2", "急行 三ツ沢上町駅前経由 横浜駅西口ゆき（約17〜20分）", false],
+          ["▲", "201", "1", "横浜新道・和田町・洪福寺を回って横浜駅西口へ（約28〜41分。遠回りです）", false],
+          ["■", "209", "1", "平日。横浜新道・和田町・洪福寺を回って横浜駅西口へ（約23分。遠回りです）", false]
+        ],
+        weekday: {
+          5: ["52"],
+          6: ["09", "28", "42", "52"],
+          7: ["02", "15", "26", "38", "51●"],
+          8: ["03", "13", "23◆", "26●", "29▲", "40", "48◆", "53◆", "55"],
+          9: ["10", "25●", "26▲", "31◆", "47"],
+          10: ["05", "25●", "27▲", "45"],
+          11: ["05", "25●", "45"],
+          12: ["05", "08■", "25●", "38▲", "45"],
+          13: ["05", "08■", "25●", "38▲", "45"],
+          14: ["05", "08■", "27●", "47", "51▲"],
+          15: ["07", "27", "42", "57"],
+          16: ["12", "16▲", "24◆", "27", "42", "57"],
+          17: ["12", "27", "42", "57"],
+          18: ["12", "27", "42", "57"],
+          19: ["12", "27", "37", "52"],
+          20: ["07", "22", "37", "57"],
+          21: ["17", "35", "55"],
+          22: ["15", "40"],
+          23: ["05★"]
+        },
+        saturday: {
+          5: ["52"],
+          6: ["10", "30"],
+          7: ["05", "40"],
+          8: ["09", "39", "59"],
+          9: ["16▲", "19", "39", "59"],
+          10: ["19", "35", "52"],
+          11: ["09", "16▲", "29", "49"],
+          12: ["11", "16▲", "31", "51"],
+          13: ["11", "16▲", "31", "51"],
+          14: ["11", "16▲", "32", "52"],
+          15: ["12", "16▲", "27", "42", "57"],
+          16: ["12", "16▲", "27", "42", "57"],
+          17: ["12", "33", "53"],
+          18: ["13", "33", "52"],
+          19: ["09", "29", "59"],
+          20: ["28"],
+          21: ["05", "35"],
+          22: ["05", "35"],
+          23: ["05★"]
+        },
+        holiday: {
+          5: ["52"],
+          6: ["10", "30"],
+          7: ["05", "40"],
+          8: ["09", "39", "59"],
+          9: ["16▲", "19", "39", "59"],
+          10: ["19", "35", "52"],
+          11: ["09", "16▲", "29", "49"],
+          12: ["11", "16▲", "31", "51"],
+          13: ["11", "16▲", "31", "51"],
+          14: ["10", "16▲", "32", "52"],
+          15: ["12", "16▲", "27", "42", "57"],
+          16: ["12", "16▲", "27", "42", "57"],
+          17: ["12", "33", "53"],
+          18: ["13", "33", "52"],
+          19: ["09", "29", "59"],
+          20: ["28"],
+          21: ["05", "35"],
+          22: ["05", "35"],
+          23: ["05★"]
+        }
+      }
+    },
+    sote: {
+      note: "浜10系統は平日のみの運行です（公式時刻表に土曜・休日の設定がありません）。浜5系統は毎日運行します。",
+      out: {
+        legend: [
+          ["無印", "浜5", "10", "三ツ沢グランド経由で岡沢町へ（約9〜13分）。岡沢町のあとは交通裁判所・洪福寺経由で横浜駅西口へ戻ります", false],
+          ["◆", "浜10", "10", "【横浜国大循環】三ツ沢グランド経由で岡沢町へ（約10〜13分）。国大を回り、横浜新道・岡沢町を通って横浜駅西口へ戻ります（平日）", false],
+          ["●", "浜10", "10", "横浜国大経由 横浜新道ゆき（岡沢町まで約11分。横浜新道止まり・平日）", true],
+          ["★", "浜5", "10", "洪福寺ゆき。岡沢町まで約10〜12分、洪福寺が終点です", true]
+        ],
+        weekday: {
+          6: ["26", "45"],
+          7: ["05", "11", "21", "30", "40", "48◆", "51"],
+          8: ["00", "03◆", "10", "13◆", "20●", "24", "27◆", "36", "52"],
+          9: ["07", "19●", "22", "37", "43●", "52", "58●"],
+          10: ["07", "22", "37", "50"],
+          11: ["07", "22", "37", "52"],
+          12: ["07", "12◆", "22", "30◆", "37", "56"],
+          13: ["07", "22", "37", "52"],
+          14: ["07", "16◆", "22", "37", "48◆", "52"],
+          15: ["07", "22", "37", "52"],
+          16: ["07", "22", "28◆", "37", "52"],
+          17: ["07", "22", "25◆", "37", "52"],
+          18: ["03◆", "07", "22", "37", "52"],
+          19: ["03◆", "07★", "22", "37", "52"],
+          20: ["03◆", "10", "33★", "50"],
+          21: ["12", "33", "55"],
+          22: ["20★", "43★"]
+        },
+        saturday: {
+          6: ["35", "55"],
+          7: ["23", "37", "52"],
+          8: ["07", "22", "37", "52"],
+          9: ["07", "22", "37", "52"],
+          10: ["07", "22", "37", "52"],
+          11: ["07", "27", "47"],
+          12: ["07", "27", "47"],
+          13: ["07", "27", "47"],
+          14: ["07", "27", "47"],
+          15: ["07", "27", "47"],
+          16: ["07", "27", "47"],
+          17: ["07", "22", "37", "52"],
+          18: ["07", "22", "37", "52"],
+          19: ["07", "27", "47"],
+          20: ["06", "26", "47"],
+          21: ["07", "30", "50"],
+          22: ["10★", "30★"]
+        },
+        holiday: {
+          6: ["35", "57"],
+          7: ["17", "35", "52"],
+          8: ["07", "22", "37", "52"],
+          9: ["07", "22", "37", "52"],
+          10: ["07", "22", "37", "52"],
+          11: ["07", "27", "47"],
+          12: ["07", "27", "47"],
+          13: ["07", "27", "47"],
+          14: ["07", "27", "49"],
+          15: ["07", "27", "47"],
+          16: ["07", "27", "47"],
+          17: ["07", "22", "37", "52"],
+          18: ["07", "22", "37", "52"],
+          19: ["07", "27", "47"],
+          20: ["07", "27", "47"],
+          21: ["07", "27", "47★"],
+          22: ["10★"]
+        }
+      },
+      "in": {
+        legend: [
+          ["無印", "浜5", "B", "交通裁判所・洪福寺経由 横浜駅西口ゆき（約19〜36分）", false],
+          ["◆", "浜10", "A", "三ツ沢グランド経由 横浜駅西口ゆき（約16〜20分・平日）", false],
+          ["★", "浜5", "B", "洪福寺ゆき（横浜駅方面ではありません）", true]
+        ],
+        weekday: {
+          5: ["58"],
+          6: ["15", "27", "36", "48", "56"],
+          7: ["04", "10", "13◆", "16", "22", "32", "41", "51"],
+          8: ["02", "11", "18◆", "21", "33◆", "35", "43◆", "47", "57◆"],
+          9: ["03", "18", "33", "48"],
+          10: ["03", "18", "33", "48"],
+          11: ["01", "18", "33", "48"],
+          12: ["03", "18", "33", "42◆", "48"],
+          13: ["00◆", "07", "18", "33", "48"],
+          14: ["03", "18", "33", "46◆", "48"],
+          15: ["03", "18", "18◆", "33", "48"],
+          16: ["03", "19", "34", "38◆", "49", "59◆"],
+          17: ["04", "20", "35", "50", "58◆"],
+          18: ["05", "14◆", "20", "34", "36◆", "49"],
+          19: ["04", "19★", "34", "34◆", "48"],
+          20: ["03", "20", "32◆", "43★"],
+          21: ["00", "22", "43"],
+          22: ["05", "30★", "53★"]
+        },
+        saturday: {
+          6: ["07", "27", "45"],
+          7: ["06", "20", "34", "48"],
+          8: ["03", "18", "33", "48"],
+          9: ["03", "18", "33", "48"],
+          10: ["03", "18", "33", "48"],
+          11: ["03", "18", "38", "58"],
+          12: ["18", "38", "58"],
+          13: ["18", "38", "58"],
+          14: ["18", "38", "58"],
+          15: ["18", "38", "58"],
+          16: ["18", "38"],
+          17: ["00", "20", "35", "50"],
+          18: ["05", "20", "35", "48"],
+          19: ["03", "18", "38", "57"],
+          20: ["16", "36", "57"],
+          21: ["17", "40"],
+          22: ["00", "20★", "40★"]
+        },
+        holiday: {
+          6: ["09", "44"],
+          7: ["07", "27", "45"],
+          8: ["02", "17", "32", "47"],
+          9: ["02", "17", "32", "47"],
+          10: ["02", "17", "33", "48"],
+          11: ["03", "18", "38", "58"],
+          12: ["18", "38", "58"],
+          13: ["18", "38", "58"],
+          14: ["18", "38"],
+          15: ["00", "19", "39", "59"],
+          16: ["19", "39"],
+          17: ["00", "20", "35", "50"],
+          18: ["05", "20", "33", "48"],
+          19: ["03", "18", "38", "57"],
+          20: ["17", "37", "57"],
+          21: ["17", "37", "57★"],
+          22: ["20★"]
+        }
+      }
+    },
+    kana: {
+      note: "",
+      out: {
+        legend: [
+          ["無印", "01", "13", "中山駅ゆき。三ツ沢西町経由で岡沢町へ（約14〜16分）、岡沢町のあとは横浜新道・梅の木へ向かいます", false]
+        ],
+        weekday: {
+          7: ["13", "31", "52"],
+          8: ["45"],
+          10: ["14"],
+          11: ["28"],
+          12: ["56"],
+          14: ["30"],
+          15: ["31"],
+          16: ["45"],
+          17: ["53"],
+          18: ["58"],
+          19: ["53"],
+          20: ["27"]
+        },
+        saturday: {
+          7: ["10", "55"],
+          8: ["45"],
+          10: ["08"],
+          11: ["30"],
+          12: ["43"],
+          13: ["38"],
+          14: ["38"],
+          15: ["38"],
+          16: ["38"],
+          17: ["38"],
+          18: ["38"],
+          19: ["38"]
+        },
+        holiday: {
+          7: ["10", "55"],
+          8: ["45"],
+          10: ["08"],
+          11: ["30"],
+          12: ["38"],
+          13: ["38"],
+          14: ["38"],
+          15: ["38"],
+          16: ["38"],
+          17: ["38"],
+          18: ["38"],
+          19: ["38"]
+        }
+      },
+      "in": {
+        legend: [
+          ["無印", "01", "2", "横浜駅西口ゆき（三ツ沢西町経由。約14〜19分）", false]
+        ],
+        weekday: {
+          6: ["43"],
+          7: ["23"],
+          8: ["21"],
+          9: ["37"],
+          11: ["00"],
+          12: ["20"],
+          13: ["48"],
+          15: ["00"],
+          16: ["10"],
+          17: ["14", "49"],
+          18: ["25", "56"],
+          19: ["28"],
+          20: ["02"],
+          21: ["27"]
+        },
+        saturday: {
+          6: ["42"],
+          7: ["23"],
+          8: ["13"],
+          9: ["39"],
+          10: ["53"],
+          11: ["58"],
+          12: ["58"],
+          13: ["58"],
+          14: ["58"],
+          15: ["59"],
+          17: ["01"],
+          18: ["06"],
+          19: ["04"],
+          21: ["27"]
+        },
+        holiday: {
+          6: ["42"],
+          7: ["23"],
+          8: ["13"],
+          9: ["32"],
+          10: ["49"],
+          11: ["58"],
+          12: ["58"],
+          13: ["58"],
+          14: ["58"],
+          15: ["58"],
+          17: ["00"],
+          18: ["05"],
+          19: ["04"],
+          21: ["27"]
+        }
+      }
+    }
+  };
+
+  // 表示するバス停。DATA は選んだバス停のデータを指す。
+  const STOPS = {
+    shindo: {
+      name: "横浜新道",
+      sub: "市営 201・202・208・209・329系統 ／ 相鉄 浜10系統 ／ 神奈中 01系統（のりばは系統ごとに違います）",
+      note: "",
+      data: DATA_SHINDO
+    },
+    okazawa: {
+      name: "岡沢町",
+      sub: "市営 201・202・208・209・329系統 ／ 相鉄 浜5・浜10系統 ／ 神奈中 01系統（系統ごとに所要時間とのりばが違います）",
+      note: "岡沢町にはバス停が複数あり、系統によって乗るのりばが違います。「岡沢町 発」の凡例にあるのりば番号（相鉄は A・B）は各社公式ページの表記です。市営・相鉄の多くはループ運行のため、行きと帰りで所要時間が大きく違います。凡例の所要時間を目安にしてください。",
+      data: DATA_OKZ
+    }
+  };
+  let DATA = DATA_SHINDO;
+
   const STORE_KEY = "ynubus.ops";
+  const STOP_KEY = "ynubus.stop";
 
   let state = {
+    stop: "shindo",
     direction: "out",
     day: "weekday",
     ops: { city: true, sote: true, kana: true },
@@ -1285,6 +1759,29 @@
     document.getElementById("dir-out").classList.toggle("active", dir === "out");
     document.getElementById("dir-in").classList.toggle("active", dir === "in");
     render();
+  }
+
+  function stopName() { return STOPS[state.stop].name; }
+
+  // Switch the second bus stop (横浜新道 / 岡沢町). Does not render when quiet is true.
+  function setStop(stop, quiet) {
+    if (!STOPS[stop]) stop = "shindo";
+    state.stop = stop;
+    state.selected = null;
+    DATA = STOPS[stop].data;
+    Object.keys(STOPS).forEach(k => {
+      document.getElementById("stop-" + k).classList.toggle("active", k === stop);
+    });
+    const name = STOPS[stop].name;
+    document.getElementById("title-main").textContent = "横浜駅 ⇄ " + name;
+    document.getElementById("title-sub").textContent = STOPS[stop].sub;
+    document.getElementById("dir-out-b").textContent = name + " 方面";
+    document.getElementById("dir-in-a").textContent = name;
+    try { localStorage.setItem(STOP_KEY, stop); } catch (e) { /* ignore */ }
+    try {
+      history.replaceState(null, "", stop === "shindo" ? location.pathname + location.search : "#" + stop);
+    } catch (e) { /* ignore */ }
+    if (!quiet) render();
   }
 
   function setDay(day) {
@@ -1347,9 +1844,12 @@
     return i.route ? i.route + "系統" : "";
   }
 
+  // のりばが「横浜駅西口」側か、選んだバス停（岡沢町）側か
+  function pfStop() { return state.direction === "out" ? "横浜駅西口" : stopName(); }
+
   function destFor(op, mark) {
     const i = infoFor(op, mark);
-    return (routeLabel(op, mark) + (i.platform ? " 横浜駅西口 のりば" + i.platform : "") + "　" + i.text).trim();
+    return (routeLabel(op, mark) + (i.platform ? " " + pfStop() + " のりば" + i.platform : "") + "　" + i.text).trim();
   }
 
   function badge(op) {
@@ -1391,7 +1891,7 @@
     if (i.platform) {
       const p = document.createElement("b");
       p.className = "pf";
-      p.textContent = "横浜駅西口 のりば" + i.platform;
+      p.textContent = pfStop() + " のりば" + i.platform;
       t.appendChild(document.createTextNode("　"));
       t.appendChild(p);
     }
@@ -1416,7 +1916,7 @@
     }
 
     document.getElementById("board-title").textContent =
-      (state.direction === "out" ? "横浜駅西口 発" : "横浜新道 発") + " 時刻表";
+      (state.direction === "out" ? "横浜駅西口 発" : stopName() + " 発") + " 時刻表";
     document.getElementById("clock").textContent = "現在 " + pad(curHour) + ":" + pad(curMin);
     document.getElementById("board-hint").style.display = isToday ? "" : "none";
 
@@ -1598,6 +2098,12 @@
     // Legend (one block per visible operator)
     const legendEl = document.getElementById("legend");
     legendEl.innerHTML = "";
+    if (STOPS[state.stop].note) {
+      const sn = document.createElement("div");
+      sn.className = "lg-note";
+      sn.textContent = STOPS[state.stop].note;
+      legendEl.appendChild(sn);
+    }
     activeOps.forEach(op => {
       const set = DATA[op][state.direction];
       const block = document.createElement("div");
@@ -1646,6 +2152,16 @@
     b.addEventListener("click", () => toggleOp(b.dataset.op));
   });
   markToday();
+  (function () {
+    let st = "shindo";
+    const hash = location.hash.replace("#", "");
+    if (STOPS[hash]) {
+      st = hash;
+    } else {
+      try { const saved = localStorage.getItem(STOP_KEY); if (STOPS[saved]) st = saved; } catch (e) { /* ignore */ }
+    }
+    setStop(st, true);
+  })();
   setDay(detectToday());
   setInterval(render, 30000);
 
@@ -1688,7 +2204,7 @@
   // Offline support (only over http/https, not file://)
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js?v=20261207b").catch(() => { /* ignore */ });
+      navigator.serviceWorker.register("sw.js?v=20261207c").catch(() => { /* ignore */ });
     });
   }
 </script>
